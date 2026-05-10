@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0a0a0f;
+            --surface: #13131a;
+            --card: #1a1a24;
+            --border: #2a2a38;
+            --accent: #6c63ff;
+            --accent2: #ff6584;
+            --text: #e8e8f0;
+            --muted: #7a7a9a;
+            --iit: #ffd700;
+            --nit: #00d4aa;
+            --iiit: #ff8c42;
+            --private: #a78bfa;
+            --state: #60a5fa;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* Background grid */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(108,99,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(108,99,255,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            padding: 60px 0 40px;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(108,99,255,0.15);
+            border: 1px solid rgba(108,99,255,0.3);
+            color: var(--accent);
+            font-family: 'Syne', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            padding: 6px 16px;
+            border-radius: 100px;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(36px, 6vw, 64px);
+            font-weight: 800;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #fff 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 16px;
+            font-weight: 300;
+            max-width: 440px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Form Card */
+        .form-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-card::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 20%;
+            right: 20%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 16px;
+            align-items: end;
+        }
+
+        .field label {
+            display: block;
+            font-family: 'Syne', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .field input, .field select {
+            width: 100%;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+            appearance: none;
+        }
+
+        .field input:focus, .field select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(108,99,255,0.15);
+        }
+
+        .field select option {
+            background: var(--card);
+        }
+
+        .btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 32px;
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background: #7c75ff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(108,99,255,0.4);
+        }
+
+        .btn:active { transform: translateY(0); }
+
+        /* Results */
+        .results-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .results-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .results-count {
+            background: rgba(108,99,255,0.15);
+            border: 1px solid rgba(108,99,255,0.25);
+            color: var(--accent);
+            font-size: 13px;
+            font-weight: 500;
+            padding: 4px 14px;
+            border-radius: 100px;
+        }
+
+        .rank-info {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px 28px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .rank-info .label { color: var(--muted); font-size: 13px; }
+        .rank-info .value {
+            font-family: 'Syne', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .divider { width: 1px; height: 40px; background: var(--border); }
+
+        /* College Cards */
+        .college-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 60px;
+        }
+
+        .college-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            transition: border-color 0.2s, transform 0.2s;
+            animation: slideUp 0.4s ease both;
+        }
+
+        .college-card:hover {
+            border-color: var(--accent);
+            transform: translateX(4px);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .college-card:nth-child(1) { animation-delay: 0.05s; }
+        .college-card:nth-child(2) { animation-delay: 0.1s; }
+        .college-card:nth-child(3) { animation-delay: 0.15s; }
+        .college-card:nth-child(4) { animation-delay: 0.2s; }
+        .college-card:nth-child(5) { animation-delay: 0.25s; }
+
+        .college-left { display: flex; align-items: center; gap: 16px; }
+
+        .type-badge {
+            font-family: 'Syne', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            min-width: 52px;
+            text-align: center;
+        }
+
+        .type-IIT { background: rgba(255,215,0,0.12); color: var(--iit); border: 1px solid rgba(255,215,0,0.2); }
+        .type-NIT { background: rgba(0,212,170,0.12); color: var(--nit); border: 1px solid rgba(0,212,170,0.2); }
+        .type-IIIT { background: rgba(255,140,66,0.12); color: var(--iiit); border: 1px solid rgba(255,140,66,0.2); }
+        .type-Private { background: rgba(167,139,250,0.12); color: var(--private); border: 1px solid rgba(167,139,250,0.2); }
+        .type-State { background: rgba(96,165,250,0.12); color: var(--state); border: 1px solid rgba(96,165,250,0.2); }
+
+        .college-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .college-meta {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .college-right { text-align: right; }
+        .cutoff-label { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+        .cutoff-value {
+            font-family: 'Syne', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        /* No results */
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+        }
+
+        .no-results .emoji { font-size: 48px; margin-bottom: 16px; }
+        .no-results h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 20px;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 24px 0;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .form-card { padding: 24px; }
+            .college-card { flex-direction: column; align-items: flex-start; }
+            .college-right { text-align: left; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="badge">college-predictor</div>
+            <h1>Find Your College</h1>
+            <p class="subtitle">Enter your JEE Main rank to discover colleges you can get admission in.</p>
+        </header>
+
+        <div class="form-card">
+            <form method="POST" action="/">
+                <div class="form-grid">
+                    <div class="field">
+                        <label>Your JEE Main Rank</label>
+                        <input 
+                            type="number" 
+                            name="rank" 
+                            placeholder="e.g. 5000" 
+                            min="1" 
+                            max="1000000"
+                            value="{{ rank if rank else '' }}"
+                            required
+                        >
+                    </div>
+                    <div class="field">
+                        <label>Category</label>
+                        <select name="category">
+                            <option value="General" {% if category == 'General' %}selected{% endif %}>General</option>
+                            <option value="OBC" {% if category == 'OBC' %}selected{% endif %}>OBC</option>
+                            <option value="SC" {% if category == 'SC' %}selected{% endif %}>SC</option>
+                            <option value="ST" {% if category == 'ST' %}selected{% endif %}>ST</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn">PREDICT →</button>
+                </div>
+            </form>
+        </div>
+
+        {% if rank is not none %}
+            {% if results %}
+                <div class="rank-info">
+                    <div>
+                        <div class="label">Your Rank</div>
+                        <div class="value">{{ "{:,}".format(rank) }}</div>
+                    </div>
+                    <div class="divider"></div>
+                    <div>
+                        <div class="label">Category</div>
+                        <div class="value" style="font-size:18px;">{{ category }}</div>
+                    </div>
+                    <div class="divider"></div>
+                    <div>
+                        <div class="label">Colleges Found</div>
+                        <div class="value" style="color:#00d4aa;">{{ results|length }}</div>
+                    </div>
+                </div>
+
+                <div class="results-header">
+                    <span class="results-title">Eligible Colleges</span>
+                    <span class="results-count">{{ results|length }} results</span>
+                </div>
+
+                <div class="college-grid">
+                    {% for college in results %}
+                    <div class="college-card">
+                        <div class="college-left">
+                            <span class="type-badge type-{{ college.type }}">{{ college.type }}</span>
+                            <div>
+                                <div class="college-name">{{ college.name }}</div>
+                                <div class="college-meta">{{ college.branch }} &nbsp;·&nbsp; {{ college.location }}</div>
+                            </div>
+                        </div>
+                        <div class="college-right">
+                            <div class="cutoff-label">Closing Rank</div>
+                            <div class="cutoff-value">{{ "{:,}".format(college.cutoff) }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+            {% else %}
+                <div class="no-results">
+                    <div class="emoji">😔</div>
+                    <h3>No colleges found for rank {{ "{:,}".format(rank) }}</h3>
+                    <p>Try a different category or check back with updated cutoffs.</p>
+                </div>
+            {% endif %}
+        {% endif %}
+
+        <footer>
+            <p>College Predictor &nbsp;·&nbsp; Data based on JEE Main 2024 cutoffs &nbsp;·&nbsp; For reference only</p>
+        </footer>
+    </div>
+</body>
+</html>
